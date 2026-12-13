@@ -299,6 +299,7 @@ function inferredExerciseMapping(name){
  if(/bench|chest|pec|push.?up|fly/.test(n))return {muscle:'Chest',movement:'Push',region:'Upper'};
  if(/lat pulldown|pull.?up|chin.?up|row|face pull/.test(n))return {muscle:'Back',movement:'Pull',region:'Upper'};
  if(/lateral raise|shoulder press|overhead press|rear delt/.test(n))return {muscle:'Shoulders',movement:'Push',region:'Upper'};
+ if(/wrist/.test(n))return {muscle:'Forearms',movement:'Pull',region:'Upper'};
  if(/bicep|curl/.test(n))return {muscle:'Biceps',movement:'Pull',region:'Upper'};
  if(/tricep|pushdown|extension/.test(n))return {muscle:'Triceps',movement:'Push',region:'Upper'};
  if(/leg press|squat|leg extension/.test(n))return {muscle:'Quads',movement:'Legs',region:'Lower'};
@@ -313,7 +314,7 @@ async function analysis(){
  const exercises={};for(const s of sessions)for(const x of sets.filter(y=>y.session===s.id&&y.status==='done'&&y.tracking!=='time'))exercises[x.exercise]??={id:x.exercise,name:x.name};
  const entries=Object.values(exercises).sort((a,b)=>a.name.localeCompare(b.name));
  const mapping=id=>mappings[id]||inferredExerciseMapping(exercises[id]?.name||'');
- const muscles=['Chest','Back','Shoulders','Biceps','Triceps','Quads','Hamstrings','Glutes','Calves','Core','Other','Unassigned'],movements=['Push','Pull','Legs','Core','Other'],regions=['Upper','Lower','Core','Other'];
+ const muscles=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Quads','Hamstrings','Glutes','Calves','Core','Other','Unassigned'],movements=['Push','Pull','Legs','Core','Other'],regions=['Upper','Lower','Core','Other'];
  const latestDate=sessions.at(-1)?.date||today(),latest=new Date(latestDate+'T12:00:00'),weekStart=new Date(latest);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekKey=weekStart.toISOString().slice(0,10);
  const weekRows=sets.filter(x=>x.status==='done'&&sessions.some(s=>s.id===x.session&&s.date>=weekKey));
  const muscleCounts={},movementCounts={},regionCounts={};for(const x of weekRows){const m=mapping(x.exercise);muscleCounts[m.muscle]=(muscleCounts[m.muscle]||0)+1;movementCounts[m.movement]=(movementCounts[m.movement]||0)+1;regionCounts[m.region]=(regionCounts[m.region]||0)+1}
@@ -335,9 +336,9 @@ async function analysis(){
 
 async function home(){
  const p=await active(),allSessions=await all('sessions'),sets=await all('sets'),done=allSessions.filter(s=>s.status==='done').sort((a,b)=>a.date.localeCompare(b.date)),activeSession=allSessions.find(s=>s.status==='active');
- const now=new Date(),todayKey=today(),weekStart=new Date(now);weekStart.setHours(0,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekKey=weekStart.toISOString().slice(0,10),sevenDays=new Date(now);sevenDays.setDate(sevenDays.getDate()-6);const sevenKey=sevenDays.toISOString().slice(0,10);
- const recent=done.filter(s=>s.date>=sevenKey),weekSets=sets.filter(x=>x.status==='done'&&done.some(s=>s.id===x.session)&&x.date>=weekKey),weekVolume=weekSets.reduce((n,x)=>n+Number(x.weight||0)*Number(x.reps||0),0);
- const weeks=[];for(let i=5;i>=0;i--){const d=new Date(weekStart);d.setDate(d.getDate()-i*7);const key=d.toISOString().slice(0,10),end=new Date(d);end.setDate(end.getDate()+7);const endKey=end.toISOString().slice(0,10);weeks.push({date:'W'+(6-i),value:done.filter(s=>s.date>=key&&s.date<endKey).length})}
+ const dateKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),now=new Date(),todayKey=today(),weekStart=new Date(now);weekStart.setHours(12,0,0,0);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekKey=dateKey(weekStart),sevenDays=new Date(now);sevenDays.setDate(sevenDays.getDate()-6);const sevenKey=dateKey(sevenDays);
+ const recent=done.filter(s=>s.date>=sevenKey),weekSessionIds=new Set(done.filter(s=>s.date>=weekKey).map(s=>s.id)),weekSets=sets.filter(x=>x.status==='done'&&weekSessionIds.has(x.session)),weekVolume=weekSets.reduce((n,x)=>n+Number(x.weight||0)*Number(x.reps||0),0);
+ const weeks=[];for(let i=5;i>=0;i--){const d=new Date(weekStart);d.setDate(d.getDate()-i*7);const key=dateKey(d),end=new Date(d);end.setDate(end.getDate()+7);const endKey=dateKey(end);weeks.push({date:'W'+(6-i),value:done.filter(s=>s.date>=key&&s.date<endKey).length})}
  const byExercise={};for(const s of done)for(const x of sets.filter(y=>y.session===s.id&&y.status==='done'&&y.tracking!=='time'&&y.weight!==''&&Number(y.reps)>0)){const e=byExercise[x.exercise]??={name:x.name,best:0,date:s.date};if(Number(x.weight)>e.best){e.best=Number(x.weight);e.date=s.date}}
  const prs=Object.values(byExercise).filter(x=>x.best>0).sort((a,b)=>b.best-a.best).slice(0,3),recentSession=done.at(-1),recentRows=recentSession?sets.filter(x=>x.session===recentSession.id&&x.status==='done'):[];
  const gaps=done.slice(-8).slice(1).map((s,i)=>Math.max(0,(new Date(s.date)-new Date(done.slice(-8)[i].date))/86400000)),avgGap=gaps.length?(gaps.reduce((n,x)=>n+x,0)/gaps.length).toFixed(1):'—';
