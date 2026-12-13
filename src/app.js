@@ -136,7 +136,7 @@ async function click(e){const b=e.target.closest('[data-action],[data-nav]');if(
  else if(a==='progress-exercises'){state.progressView='list';state.page='progress'}
  else if(a==='exercise-detail'){state.exercise=id;state.progressView='detail';state.page='progress'}
  else if(a==='body-metric'){state.bodyMetric=b.dataset.value;state.page='body'}
-  else if(a==='metric'){state.metric=b.dataset.value}
+  else if(a==='metric'){state.metric=b.dataset.value;await render();return}
  else if(a==='programme-tab'){state.programmeTab=b.dataset.value}
  else if(a==='progress-exercises'){state.progressView='list';state.page='progress'}
  else if(a==='exercise-detail'){state.exercise=id;state.progressView='detail';state.page='progress'}
