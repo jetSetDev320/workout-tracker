@@ -50,6 +50,7 @@ try{
  await page.getByRole('heading',{name:'Your training at a glance'}).waitFor();
  assert.equal(await page.locator('.stat-card').nth(0).locator('strong').innerText(),'1','last-7-days sessions should be 1');
  assert.equal(await page.locator('.stat-card').nth(1).locator('strong').innerText(),'5','strength sets should exclude cardio');
+ assert.match(await page.locator('body').innerText(),/6503\\.6 lb·reps/,'overview volume should convert kg·reps to lb·reps exactly once');
  assert.match(await page.locator('body').innerText(),/Workout A \/ B/);
  assert.equal(await page.locator('.bottom-nav [data-nav]').count(),5);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile overview must not overflow horizontally');
@@ -75,7 +76,7 @@ try{
  assert.equal(cardioVisible,0,'timed cardio must not be classified as strength volume');
  const rowMuscle=page.locator('select[data-map-field="muscle"][data-id="ex-row"]');
  await rowMuscle.selectOption('Chest');
- await page.waitForFunction(()=>indexedDB.open('workout-tracker').result===undefined).catch(()=>{});
+ await page.waitForFunction(()=>new Promise(resolve=>{const r=indexedDB.open('workout-tracker');r.onsuccess=()=>{const q=r.result.transaction('settings').objectStore('settings').get('analysis-mappings');q.onsuccess=()=>resolve(q.result?.mappings?.['ex-row']?.muscle==='Chest');q.onerror=()=>resolve(false)};r.onerror=()=>resolve(false)}));
  await page.reload({waitUntil:'networkidle'});
  await page.locator('[data-nav="analysis"]').click();
  await page.getByRole('heading',{name:'Is your training balanced?'}).waitFor();
