@@ -93,7 +93,7 @@ async function progressDetail(){
  if(!state.exercise||!by[state.exercise])state.exercise=entries[0]?.[0]||null;
  const ex=by[state.exercise],range=state.range||'all',cut=range==='all'?'0000-00-00':new Date(Date.now()-Number(range)*86400000).toISOString().slice(0,10),rows=(ex?.rows||[]).filter(x=>x.date>=cut),metric=state.metric||'weight';
  const e1rm=x=>Number(x.reps)<=12?Number(x.weight)*(1+Number(x.reps)/30):null;
- const value=x=>metric==='reps'?Number(x.reps):metric==='volume'?Number(x.weight)*Number(x.reps):metric==='e1rm'?e1rm(x):Number(x.weight);
+ const unitFactor=preferences.units==='lb'?2.2046226218:1;\n const value=x=>metric==='reps'?Number(x.reps):metric==='volume'?Number(x.weight)*unitFactor*Number(x.reps):metric==='e1rm'?e1rm(x)*unitFactor:Number(x.weight)*unitFactor;
  const label=metric==='reps'?'Best reps':metric==='volume'?'Workout volume':metric==='e1rm'?'Estimated 1RM':'Top weight',unit=metric==='reps'?' reps':metric==='volume'?' '+weightUnit()+'·reps':' '+weightUnit();
  const workouts={};for(const x of rows){const key=x.sessionId;(workouts[key]??={date:x.date,rows:[]}).rows.push(x)}
  const points=Object.values(workouts).sort((a,b)=>a.date.localeCompare(b.date)).map(w=>({date:w.date,value:metric==='volume'?w.rows.reduce((n,x)=>n+Number(x.weight)*Number(x.reps),0):Math.max(0,...w.rows.map(value).filter(Number.isFinite))}));
@@ -300,13 +300,13 @@ function inferredExerciseMapping(name){
  if(/lat pulldown|pull.?up|chin.?up|row|face pull/.test(n))return {muscle:'Back',movement:'Pull',region:'Upper'};
  if(/lateral raise|shoulder press|overhead press|rear delt/.test(n))return {muscle:'Shoulders',movement:'Push',region:'Upper'};
  if(/wrist/.test(n))return {muscle:'Forearms',movement:'Pull',region:'Upper'};
- if(/bicep|curl/.test(n))return {muscle:'Biceps',movement:'Pull',region:'Upper'};
- if(/tricep|pushdown|extension/.test(n))return {muscle:'Triceps',movement:'Push',region:'Upper'};
+ if(/leg curl|romanian deadlift|\brdl\b|deadlift/.test(n))return {muscle:'Hamstrings',movement:'Legs',region:'Lower'};
  if(/leg press|squat|leg extension/.test(n))return {muscle:'Quads',movement:'Legs',region:'Lower'};
- if(/leg curl|romanian deadlift|rdl|deadlift/.test(n))return {muscle:'Hamstrings',movement:'Legs',region:'Lower'};
  if(/hip thrust|glute/.test(n))return {muscle:'Glutes',movement:'Legs',region:'Lower'};
  if(/calf/.test(n))return {muscle:'Calves',movement:'Legs',region:'Lower'};
- if(/plank|crunch|ab/.test(n))return {muscle:'Core',movement:'Core',region:'Core'};
+ if(/plank|crunch|\babs?\b/.test(n))return {muscle:'Core',movement:'Core',region:'Core'};
+ if(/bicep|curl/.test(n))return {muscle:'Biceps',movement:'Pull',region:'Upper'};
+ if(/tricep|pushdown|extension/.test(n))return {muscle:'Triceps',movement:'Push',region:'Upper'};
  return {muscle:'Unassigned',movement:'Other',region:'Other'};
 }
 async function analysis(){
@@ -316,9 +316,9 @@ async function analysis(){
  const mapping=id=>mappings[id]||inferredExerciseMapping(exercises[id]?.name||'');
  const muscles=['Chest','Back','Shoulders','Biceps','Triceps','Forearms','Quads','Hamstrings','Glutes','Calves','Core','Other','Unassigned'],movements=['Push','Pull','Legs','Core','Other'],regions=['Upper','Lower','Core','Other'];
  const latestDate=sessions.at(-1)?.date||today(),latest=new Date(latestDate+'T12:00:00'),weekStart=new Date(latest);weekStart.setDate(weekStart.getDate()-((weekStart.getDay()+6)%7));const weekKey=weekStart.toISOString().slice(0,10);
- const weekRows=sets.filter(x=>x.status==='done'&&sessions.some(s=>s.id===x.session&&s.date>=weekKey));
+ const weekRows=sets.filter(x=>x.status==='done'&&x.tracking!=='time'&&sessions.some(s=>s.id===x.session&&s.date>=weekKey));
  const muscleCounts={},movementCounts={},regionCounts={};for(const x of weekRows){const m=mapping(x.exercise);muscleCounts[m.muscle]=(muscleCounts[m.muscle]||0)+1;movementCounts[m.movement]=(movementCounts[m.movement]||0)+1;regionCounts[m.region]=(regionCounts[m.region]||0)+1}
- const weekTrend=[];for(let i=3;i>=0;i--){const start=new Date(weekStart);start.setDate(start.getDate()-i*7);const key=start.toISOString().slice(0,10),end=new Date(start);end.setDate(end.getDate()+7);const endKey=end.toISOString().slice(0,10);weekTrend.push({date:key.slice(5),value:sets.filter(x=>x.status==='done'&&sessions.some(s=>s.id===x.session&&s.date>=key&&s.date<endKey)).length})}
+ const weekTrend=[];for(let i=3;i>=0;i--){const start=new Date(weekStart);start.setDate(start.getDate()-i*7);const key=start.toISOString().slice(0,10),end=new Date(start);end.setDate(end.getDate()+7);const endKey=end.toISOString().slice(0,10);weekTrend.push({date:key.slice(5),value:sets.filter(x=>x.status==='done'&&x.tracking!=='time'&&sessions.some(s=>s.id===x.session&&s.date>=key&&s.date<endKey)).length})}
  const exerciseId=state.analysisExercise&&exercises[state.analysisExercise]?state.analysisExercise:entries[0]?.id;state.analysisExercise=exerciseId||null;
  const latestExerciseSessions=exerciseId?sessions.filter(s=>sets.some(x=>x.session===s.id&&x.exercise===exerciseId&&x.status==='done')).slice(-4).reverse():[];
  const dropSession=latestExerciseSessions[0],dropRows=dropSession?sets.filter(x=>x.session===dropSession.id&&x.exercise===exerciseId&&x.status==='done'&&Number(x.reps)>0).sort((a,b)=>(a.order??0)-(b.order??0)):[];
