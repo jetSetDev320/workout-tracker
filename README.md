@@ -56,4 +56,4 @@ All training data stays in IndexedDB in the current browser on the current devic
 
 ## Deployment
 
-GitHub Pages is configured to deploy from **GitHub Actions**. Every push to `main` runs the workflow in `.github/workflows/pages.yml`. No manual build step or framework installation is required; the repository root is uploaded as the static site.
+GitHub Pages is configured to deploy from **GitHub Actions**. The workflow in `.github/workflows/pages.yml` runs only when a tag matching `v*` is pushed (for example, `v1.0.0`). Ordinary pushes and merges to `main` do not deploy. To publish an update, create and push a version tag after the intended commit. No manual build step or framework installation is required; the repository root is uploaded as the static site.
