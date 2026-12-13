@@ -1,6 +1,8 @@
 name: Validate Workout Tracker
 
 on:
+  push:
+    branches: [feature/training-analytics-screens]
   pull_request:
     branches: [main]
 
