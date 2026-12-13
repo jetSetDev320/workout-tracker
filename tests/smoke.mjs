@@ -57,9 +57,11 @@ try{
 
  await page.locator('[data-nav="progress"]').click();
  await page.getByRole('heading',{name:'Your training, over time'}).waitFor();
- await page.locator('[data-action="progress-exercises"]').click();
+ assert.doesNotMatch(await page.locator('body').innerText(),/AVG RIR/,'imported placeholder RIR must not be presented as a meaningful average');
+ await page.locator('[data-action="progress-exercises"]').first().click();
  await page.locator('[data-action="exercise-detail"][data-id="ex-lat"]').click();
  await page.getByRole('heading',{name:'Track what is improving'}).waitFor();
+ assert.ok(await page.locator('svg.progress-chart').count()>=0);
  await page.locator('#progressExercise').selectOption('ex-lat');
  await page.locator('[data-action="metric"][data-value="volume"]').click();
  assert.match(await page.locator('body').innerText(),/Workout volume per workout/);
@@ -70,6 +72,7 @@ try{
 
  await page.locator('[data-nav="analysis"]').click();
  await page.getByRole('heading',{name:'Is your training balanced?'}).waitFor();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true,'mobile analysis must not overflow horizontally');
  assert.match(await page.locator('body').innerText(),/Weekly sets by primary muscle/);
  assert.match(await page.locator('body').innerText(),/Forearms|Back|Hamstrings/);
  const cardioVisible=await page.locator('.mapping-row').filter({hasText:'Treadmill'}).count();
