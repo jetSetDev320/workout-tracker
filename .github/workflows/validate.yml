@@ -1,0 +1,36 @@
+name: Validate Workout Tracker
+
+on:
+  push:
+    branches: [feature/training-analytics-screens]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate JavaScript modules
+        run: |
+          node --input-type=module --check < src/app.js
+          node --input-type=module --check < src/db.js
+          node --input-type=module --check < src/charts.js
+          node --check service-worker.js
+          node --check tests/smoke.mjs
+      - name: Validate manifest and required files
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest', 'utf8'))"
+          test -f index.html
+          test -f styles.css
+          test -f src/app.js
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser smoke tests
+        run: node tests/smoke.mjs

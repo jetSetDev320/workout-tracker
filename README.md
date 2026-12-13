@@ -10,7 +10,9 @@ A mobile-first, local-first workout tracker built with plain HTML, CSS and JavaS
 - Per-set logging for load, reps and RIR, with autosave and last-session load suggestions.
 - Resume unfinished sessions and add extra working sets while training.
 - Double-progression guidance based on the last completed performance and target RIR.
-- Exercise progress view: select an exercise, filter the date range, and chart top weight, reps or per-set volume.
+- Overview dashboard: weekly consistency, completed sets, recent performance and strength records.
+- Exercise progression: select an exercise, filter the date range, and chart top weight, best reps, total workout volume or estimated 1RM.
+- Training analysis: weekly primary-muscle set volume, push/pull and upper/lower distribution, set drop-off and editable exercise classifications.
 - Set-by-set history and completed-session details.
 - Body weight, waist, chest, upper-arm, thigh and hip measurements, including body-weight trend.
 - JSON workout-plan import and full JSON backup/restore with validation and confirmation.
