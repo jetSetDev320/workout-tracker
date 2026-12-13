@@ -49,3 +49,21 @@ html[data-theme="dark"] .button.danger{background:#3a2028!important;color:#ffb4b
 
 /* Keep exercise helper text on its own line */
 .exercise-detail small{display:block}
+
+/* Training analytics screens */
+@media(max-width:480px){.bottom-nav{justify-content:space-between;padding-left:2px;padding-right:2px}.nav-item{min-width:0;flex:1;padding:3px 2px;font-size:9px}}
+.pr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.pr-grid>div{min-width:0}.pr-grid span{display:block;color:var(--muted);font-size:11px}.pr-grid strong{display:block;margin-top:4px;font-size:17px;color:var(--ink)}
+.analysis-bar-row{display:grid;grid-template-columns:88px minmax(0,1fr) 28px;gap:8px;align-items:center;margin:12px 0;font-size:12px}
+.analysis-track,.dropoff-track{height:9px;background:#edf2f8;border-radius:20px;overflow:hidden}
+.analysis-track i,.dropoff-track i{display:block;height:100%;background:var(--blue);border-radius:20px}
+.analysis-bar-row strong{text-align:right}
+.mapping-row{padding:12px 0;border-top:1px solid var(--line)}
+.mapping-row>strong{display:block;margin-bottom:8px}
+.mapping-selects{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.mapping-selects label{font-size:11px;color:var(--muted)}
+.mapping-selects select,.form-label select{display:block;width:100%;margin-top:5px;padding:9px 7px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);min-width:0}
+.dropoff-row{display:grid;grid-template-columns:48px 66px minmax(0,1fr) 62px;gap:7px;align-items:center;margin:12px 0;font-size:11px}
+.dropoff-row small{text-align:right;color:var(--muted)}
+html[data-theme="dark"] .analysis-track,html[data-theme="dark"] .dropoff-track{background:#29384d}
+html[data-theme="dark"] .mapping-selects select{background:#101827;color:#e6edf7;border-color:#35465e}
