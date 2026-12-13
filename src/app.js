@@ -93,7 +93,8 @@ async function progressDetail(){
  if(!state.exercise||!by[state.exercise])state.exercise=entries[0]?.[0]||null;
  const ex=by[state.exercise],range=state.range||'all',cut=range==='all'?'0000-00-00':new Date(Date.now()-Number(range)*86400000).toISOString().slice(0,10),rows=(ex?.rows||[]).filter(x=>x.date>=cut),metric=state.metric||'weight';
  const e1rm=x=>Number(x.reps)<=12?Number(x.weight)*(1+Number(x.reps)/30):null;
- const unitFactor=preferences.units==='lb'?2.2046226218:1;\n const value=x=>metric==='reps'?Number(x.reps):metric==='volume'?Number(x.weight)*unitFactor*Number(x.reps):metric==='e1rm'?e1rm(x)*unitFactor:Number(x.weight)*unitFactor;
+ const unitFactor=preferences.units==='lb'?2.2046226218:1;
+ const value=x=>metric==='reps'?Number(x.reps):metric==='volume'?Number(x.weight)*unitFactor*Number(x.reps):metric==='e1rm'?e1rm(x)*unitFactor:Number(x.weight)*unitFactor;
  const label=metric==='reps'?'Best reps':metric==='volume'?'Workout volume':metric==='e1rm'?'Estimated 1RM':'Top weight',unit=metric==='reps'?' reps':metric==='volume'?' '+weightUnit()+'·reps':' '+weightUnit();
  const workouts={};for(const x of rows){const key=x.sessionId;(workouts[key]??={date:x.date,rows:[]}).rows.push(x)}
  const points=Object.values(workouts).sort((a,b)=>a.date.localeCompare(b.date)).map(w=>({date:w.date,value:metric==='volume'?w.rows.reduce((n,x)=>n+Number(x.weight)*Number(x.reps),0):Math.max(0,...w.rows.map(value).filter(Number.isFinite))}));
