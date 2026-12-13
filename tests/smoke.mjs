@@ -61,7 +61,7 @@ try{
  await page.locator('[data-action="progress-exercises"]').first().click();
  await page.locator('[data-action="exercise-detail"][data-id="ex-lat"]').click();
  await page.getByRole('heading',{name:'Track what is improving'}).waitFor();
- assert.ok(await page.locator('svg.progress-chart').count()>=0);
+ assert.ok(await page.locator('svg.progress-chart').count()>0,'exercise progress chart should render');
  await page.locator('#progressExercise').selectOption('ex-lat');
  await page.locator('[data-action="metric"][data-value="volume"]').click();
  assert.match(await page.locator('body').innerText(),/Workout volume per workout/);
