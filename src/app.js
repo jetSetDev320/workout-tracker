@@ -213,7 +213,17 @@ let saveQueue=Promise.resolve();
 async function updateWorkoutSummary(){if(!state.session)return;const rows=(await all('sets')).filter(x=>x.session===state.session),recorded=rows.filter(x=>x.tracking==='time'?Number(x.duration)>0:(x.weight!==''&&x.weight!==null&&x.reps!==''&&x.reps!==null&&Number(x.reps)>0)),volume=recorded.filter(x=>x.tracking!=='time').reduce((n,x)=>n+Number(x.weight||0)*Number(x.reps||0),0),rirRows=recorded.filter(x=>x.rir!==null&&x.rir!==''),avg=rirRows.length?(rirRows.reduce((n,x)=>n+Number(x.rir),0)/rirRows.length).toFixed(1):'—',summary=$('.session-summary p');if(summary)summary.textContent=recorded.length+' sets recorded · '+displayWeight(volume)+' '+weightUnit()+' volume · Avg RIR '+avg}
 async function persistWorkoutField(el){const id=el.dataset.id,field=el.dataset.field;if(!id||!field)return;const value=el.value;saveQueue=saveQueue.then(async()=>{const row=await get('sets',id);if(!row)return;const numeric=value===''?null:Number(value);row[field]=field==='weight'&&preferences.units==='lb'&&numeric!==null?numeric/2.2046226218:numeric;row.date=today();await put('sets',row);await updateWorkoutSummary();const status=$('#saveStatus');if(status)status.textContent='● Saved'}).catch(err=>{console.error(err);const status=$('#saveStatus');if(status)status.textContent='● Save failed'})}
 document.addEventListener('input',e=>{if(e.target.dataset.field){const status=$('#saveStatus');if(status)status.textContent='● Saving…';persistWorkoutField(e.target)}if(e.target.id==='sessionNotes'){const note=e.target.value,sessionId=state.session;saveQueue=saveQueue.then(async()=>{const row=await get('sessions',sessionId);if(row){row.notes=note;await put('sessions',row)}}).catch(console.error)}});
-document.addEventListener('change',e=>{if(e.target.id==='trackingType'){const wrap=$('#repTargets');if(wrap)wrap.querySelectorAll('input').forEach(input=>{input.required=e.target.value!=='time';input.disabled=e.target.value==='time'})}});
+document.addEventListener('change',async e=>{
+ if(e.target.id==='trackingType'){const wrap=$('#repTargets');if(wrap)wrap.querySelectorAll('input').forEach(input=>{input.required=e.target.value!=='time';input.disabled=e.target.value==='time'})}
+ if(e.target.matches('[data-map-field]')){
+  const setting=await get('settings','analysis-mappings')||{id:'analysis-mappings',mappings:{}};
+  setting.mappings=setting.mappings||{};
+  const id=e.target.dataset.id,field=e.target.dataset.mapField;
+  setting.mappings[id]={...(setting.mappings[id]||inferredExerciseMapping((await all('sets')).find(x=>x.exercise===id)?.name||'')),[field]:e.target.value};
+  await put('settings',setting);await analysis();
+ }
+ if(e.target.id==='analysisExercise'){state.analysisExercise=e.target.value;await analysis()}
+});
 function validateRestoreCollections(data,names){
  for(const name of names){
   if(!Array.isArray(data[name]))throw new Error('The "'+name+'" collection is missing or is not an array.');
