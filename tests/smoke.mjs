@@ -65,7 +65,7 @@ try{
  await page.locator('#progressExercise').selectOption('ex-lat');
  await page.locator('[data-action="metric"][data-value="volume"]').click();
  assert.match(await page.locator('body').innerText(),/Workout volume per workout/);
- assert.match(await page.locator('body').innerText(),/3483\.3 lb·reps/,'volume should convert kg·reps to lb·reps exactly once');
+ assert.match(await page.locator('body').innerText(),/5466\.6 lb·reps/,'volume should include all sets and convert kg·reps to lb·reps exactly once');
  await page.locator('[data-action="metric"][data-value="e1rm"]').click();
  assert.match(await page.locator('body').innerText(),/Estimated 1RM per workout/);
  assert.match(await page.locator('body').innerText(),/Est\. 1RM/);
