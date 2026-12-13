@@ -207,7 +207,7 @@ async function submit(e){const f=e.target.closest('form[data-form]');if(!f)retur
  if(a==='edit-session'){const session=await get('sessions',state.editSession);session.day=v.day;session.date=v.date;await put('sessions',session);for(const row of await all('sets'))if(row.session===session.id){row.date=session.date;await put('sets',row)}}
 
  modal.close();await render();toast('Saved');
- }catch(err){toast(err.message)}}
+ }catch(err){console.error(err);toast(err.message)}}
 document.addEventListener('click',click);document.addEventListener('submit',submit);
 let saveQueue=Promise.resolve();
 async function updateWorkoutSummary(){if(!state.session)return;const rows=(await all('sets')).filter(x=>x.session===state.session),recorded=rows.filter(x=>x.tracking==='time'?Number(x.duration)>0:(x.weight!==''&&x.weight!==null&&x.reps!==''&&x.reps!==null&&Number(x.reps)>0)),volume=recorded.filter(x=>x.tracking!=='time').reduce((n,x)=>n+Number(x.weight||0)*Number(x.reps||0),0),rirRows=recorded.filter(x=>x.rir!==null&&x.rir!==''),avg=rirRows.length?(rirRows.reduce((n,x)=>n+Number(x.rir),0)/rirRows.length).toFixed(1):'—',summary=$('.session-summary p');if(summary)summary.textContent=recorded.length+' sets recorded · '+displayWeight(volume)+' '+weightUnit()+' volume · Avg RIR '+avg}
